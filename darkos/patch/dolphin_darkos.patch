@@ -110,10 +110,10 @@ index 2d677aa..be57080 100644
                  "x11"
 diff --git a/Source/Core/DolphinNoGUI/OsdMenu.cpp b/Source/Core/DolphinNoGUI/OsdMenu.cpp
 new file mode 100644
-index 0000000..9b37080
+index 0000000..11d1aa7
 --- /dev/null
 +++ b/Source/Core/DolphinNoGUI/OsdMenu.cpp
-@@ -0,0 +1,715 @@
+@@ -0,0 +1,669 @@
 +// Copyright 2024 Dolphin Emulator Project
 +// SPDX-License-Identifier: GPL-2.0-or-later
 +//
@@ -144,10 +144,8 @@ index 0000000..9b37080
 +#include "Core/Config/WiimoteSettings.h"
 +#include "Core/Core.h"
 +#include "Core/HW/Wiimote.h"
-+#include "Core/HW/WiimoteEmu/WiimoteEmu.h"
 +#include "Core/State.h"
 +#include "Core/System.h"
-+#include "InputCommon/ControllerInterface/ControllerInterface.h"
 +#include "VideoCommon/OnScreenDisplay.h"
 +#include "VideoCommon/VideoConfig.h"
 +
@@ -231,7 +229,6 @@ index 0000000..9b37080
 +        std::strstr(name, "joystick") != nullptr)
 +    {
 +      s_fd = fd;
-+      std::fprintf(stderr, "OSDMENU: opened %s (%s)\n", path.c_str(), name);
 +      found = true;
 +      break;
 +    }
@@ -417,7 +414,6 @@ index 0000000..9b37080
 +    return;
 +  Config::SetCurrent(Config::WIIMOTE_1_SOURCE, want);
 +  Wiimote::LoadConfig();
-+  std::fprintf(stderr, "OSDMENU: remote %s\n", suspended ? "disconnected" : "connected");
 +}
 +
 +void BackToMain()
@@ -542,7 +538,6 @@ index 0000000..9b37080
 +    s_open = !s_open;
 +    SetRemoteSuspended(s_open);
 +    BackToMain();
-+    std::fprintf(stderr, "OSDMENU: open=%d\n", s_open ? 1 : 0);
 +    return;
 +  }
 +
@@ -744,7 +739,6 @@ index 0000000..9b37080
 +    s_tried_open = true;
 +    if (!OpenGamepad())
 +    {
-+      std::fprintf(stderr, "OSDMENU: no gamepad evdev node found\n");
 +      return;
 +    }
 +  }
@@ -758,19 +752,7 @@ index 0000000..9b37080
 +    const bool was = s_key[ev.code];
 +    s_key[ev.code] = ev.value != 0;
 +    if (!was && s_key[ev.code])
-+    {
-+      if (auto* grp = Wiimote::GetWiimoteGroup(0, WiimoteEmu::WiimoteGroup::Buttons))
-+      {
-+        int idx = 0;
-+        for (const auto& ctrl : grp->controls)
-+        {
-+          if (ctrl && ctrl->GetState() > 0.5)
-+            std::fprintf(stderr, "OSDMENU: wii button #%d active\n", idx);
-+          ++idx;
-+        }
-+      }
 +      OnPress(ev.code);
-+    }
 +  }
 +}
 +}  // namespace
@@ -778,34 +760,6 @@ index 0000000..9b37080
 +bool Update()
 +{
 +  LoadLanguage();
-+
-+  // 临时诊断：打印 SDL 设备上被推动的输入
-+  {
-+    static int counter = 0;
-+    if (++counter % 60 == 0)
-+    {
-+      if (auto* grp = Wiimote::GetWiimoteGroup(0, WiimoteEmu::WiimoteGroup::Buttons))
-+      {
-+        int idx = 0;
-+        for (const auto& ctrl : grp->controls)
-+        {
-+          if (ctrl && ctrl->GetState() > 0.5)
-+            std::fprintf(stderr, "OSDMENU: wii #%d\n", idx);
-+          ++idx;
-+        }
-+      }
-+      for (const auto& dev : g_controller_interface.GetAllDevices())
-+      {
-+        for (auto* input : dev->Inputs())
-+        {
-+          const auto v = input->GetState();
-+          if (v > 0.25 || v < -0.25)
-+            std::fprintf(stderr, "OSDMENU: live %s/%s=%.2f\n", dev->GetSource().c_str(),
-+                         input->GetName().c_str(), v);
-+        }
-+      }
-+    }
-+  }
 +
 +  Poll();
 +

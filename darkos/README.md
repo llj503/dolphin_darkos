@@ -38,7 +38,9 @@ ninja -C build dolphin-nogui
 cp dolphin-emu-nogui /opt/dolphin/dolphin-emu-nogui && chmod 0755 /opt/dolphin/dolphin-emu-nogui
 
 # 2. 配置目录（2506 用 XDG 数据目录，移植版配置在 /roms/dolphin-emu）
-ln -s /roms/dolphin-emu ~/.local/share/dolphin-emu/Config
+sh darkos/scripts/ensure-config-link.sh
+# 等价于：ln -sfn /roms/dolphin-emu ~/.local/share/dolphin-emu/Config
+# 已写进 /usr/local/bin/dolphin.sh 开头（首启/每次启动都会校正）
 
 # 3. Wii 映射
 cp darkos/config/Wiimote.ini /roms/dolphin-emu/Wiimote.ini
