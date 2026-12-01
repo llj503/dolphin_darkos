@@ -1622,6 +1622,34 @@ index d1c15f7..b83a2e6 100644
      u8* font_tex_pixels;
      int font_tex_width, font_tex_height;
      io.Fonts->GetTexDataAsRGBA32(&font_tex_pixels, &font_tex_width, &font_tex_height);
+diff --git a/Source/Core/VideoCommon/PerformanceMetrics.cpp b/Source/Core/VideoCommon/PerformanceMetrics.cpp
+index 520f9d8..1608148 100644
+--- a/Source/Core/VideoCommon/PerformanceMetrics.cpp
++++ b/Source/Core/VideoCommon/PerformanceMetrics.cpp
+@@ -254,7 +254,6 @@ void PerformanceMetrics::DrawImGuiStats(const float backbuffer_scale)
+ 
+     ImGui::SetNextWindowPos(ImVec2(window_x, window_y), set_next_position_condition,
+                             ImVec2(1.0f, 0.0f));
+-    ImGui::SetNextWindowSize(ImVec2(window_width, window_height));
+     ImGui::SetNextWindowBgAlpha(bg_alpha);
+ 
+     if (stack_vertically)
+@@ -279,7 +278,6 @@ void PerformanceMetrics::DrawImGuiStats(const float backbuffer_scale)
+     // Position in the top-right corner of the screen.
+     ImGui::SetNextWindowPos(ImVec2(window_x, window_y), set_next_position_condition,
+                             ImVec2(1.0f, 0.0f));
+-    ImGui::SetNextWindowSize(ImVec2(window_width, window_height));
+     ImGui::SetNextWindowBgAlpha(bg_alpha);
+ 
+     if (stack_vertically)
+@@ -311,7 +309,6 @@ void PerformanceMetrics::DrawImGuiStats(const float backbuffer_scale)
+     // Position in the top-right corner of the screen.
+     ImGui::SetNextWindowPos(ImVec2(window_x, window_y), set_next_position_condition,
+                             ImVec2(1.0f, 0.0f));
+-    ImGui::SetNextWindowSize(ImVec2(window_width, (12.f + 17.f * count) * backbuffer_scale));
+     ImGui::SetNextWindowBgAlpha(bg_alpha);
+ 
+     if (stack_vertically)
 diff --git a/Source/Core/VideoCommon/PostProcessing.cpp b/Source/Core/VideoCommon/PostProcessing.cpp
 index ada1513..65435ec 100644
 --- a/Source/Core/VideoCommon/PostProcessing.cpp
