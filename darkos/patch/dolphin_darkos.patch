@@ -1167,7 +1167,7 @@ index e5ecd5a..675e055 100644
    g_vulkan_context =
        VulkanContext::Create(instance, gpu_list[selected_adapter_index], surface, enable_debug_utils,
 diff --git a/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp b/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp
-index 589d9a4..5ee3dbb 100644
+index 589d9a4..cfc5047 100644
 --- a/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp
 +++ b/Source/Core/VideoBackends/Vulkan/VKSwapChain.cpp
 @@ -1,6 +1,8 @@
@@ -1179,7 +1179,7 @@ index 589d9a4..5ee3dbb 100644
  #include "VideoBackends/Vulkan/VKSwapChain.h"
  
  #include <algorithm>
-@@ -37,8 +39,170 @@ SwapChain::~SwapChain()
+@@ -37,8 +39,163 @@ SwapChain::~SwapChain()
    DestroySurface();
  }
  
@@ -1190,7 +1190,6 @@ index 589d9a4..5ee3dbb 100644
 +#if defined(VK_USE_PLATFORM_DISPLAY_KHR)
 +  if (wsi.type == WindowSystemType::DRM)
 +  {
-+    std::fprintf(stderr, "OSDDIAG: DRM surface path\n");
 +    // Get the first display
 +    uint32_t display_count = 1;
 +    VkDisplayPropertiesKHR display_props;
@@ -1228,10 +1227,6 @@ index 589d9a4..5ee3dbb 100644
 +      return VK_NULL_HANDLE;
 +    }
 +
-+    std::fprintf(stderr, "OSDDIAG: display=%s mode=%ux%u\n",
-+                 display_props.displayName ? display_props.displayName : "?",
-+                 mode_props.parameters.visibleRegion.width,
-+                 mode_props.parameters.visibleRegion.height);
 +    // Get the list of planes
 +    uint32_t plane_count = 0;
 +    if (VkResult err =
@@ -1332,8 +1327,6 @@ index 589d9a4..5ee3dbb 100644
 +    surface_create_info.imageExtent.width = display_props.physicalResolution.width;
 +    surface_create_info.imageExtent.height = display_props.physicalResolution.height;
 +
-+    std::fprintf(stderr, "OSDDIAG: plane=%u extent=%ux%u\n", compatible_plane_index,
-+                 surface_create_info.imageExtent.width, surface_create_info.imageExtent.height);
 +    VkSurfaceKHR surface;
 +    if (VkResult res =
 +            vkCreateDisplayPlaneSurfaceKHR(instance, &surface_create_info, nullptr, &surface);
@@ -1351,20 +1344,18 @@ index 589d9a4..5ee3dbb 100644
  #if defined(VK_USE_PLATFORM_WIN32_KHR)
    if (wsi.type == WindowSystemType::Windows)
    {
-@@ -133,7 +297,11 @@ std::unique_ptr<SwapChain> SwapChain::Create(const WindowSystemInfo& wsi, VkSurf
+@@ -133,7 +290,9 @@ std::unique_ptr<SwapChain> SwapChain::Create(const WindowSystemInfo& wsi, VkSurf
                                               bool vsync)
  {
    std::unique_ptr<SwapChain> swap_chain = std::make_unique<SwapChain>(wsi, surface, vsync);
 -  if (!swap_chain->CreateSwapChain() || !swap_chain->SetupSwapChainImages())
 +  const bool cs = swap_chain->CreateSwapChain();
 +  const bool si = cs && swap_chain->SetupSwapChainImages();
-+  std::fprintf(stderr, "OSDDIAG: swapchain create=%d images=%d handle=%p\n", cs, si,
-+               reinterpret_cast<void*>(swap_chain->m_swap_chain));
 +  if (!cs || !si)
      return nullptr;
  
    return swap_chain;
-@@ -578,7 +746,8 @@ bool SwapChain::RecreateSurface(void* native_handle)
+@@ -578,7 +737,8 @@ bool SwapChain::RecreateSurface(void* native_handle)
  
    // Re-create the surface with the new native handle
    m_wsi.render_surface = native_handle;

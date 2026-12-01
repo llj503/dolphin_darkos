@@ -8,8 +8,10 @@ dArkOS 掌机（RK3562 / NGP45HT，1024×768）上的 Dolphin Wii 定制版：�
 |---|---|
 | `darkos/patch/dolphin_darkos.patch` | 相对 dolphin-emu **tag 2506** 的完整改动（含 OSD 菜单、DRM 平台、VK_KHR_display 出屏、旋转支持） |
 | `darkos/config/Wiimote.ini` | Wii 遥控器映射（evdev 后端），随镜像分发 |
-| `darkos/prebuilt/dolphin-emu-nogui` | 已编译产物（aarch64，19 MB，GLIBC 2.38） |
+| `darkos/prebuilt/dolphin-emu-nogui` | 已编译产物（aarch64，19 MB，GLIBC 2.38，无调试输出） |
 | `darkos/scripts/build.sh` | 交叉构建脚本（Debian trixie chroot） |
+| `darkos/scripts/dolphin.sh` | 设备启动器（含 Config 软链、Wiimote 模板、SDL 映射、killer_daemon 退出） |
+| `darkos/scripts/ensure-config-link.sh` | 单独校正 `~/.local/share/dolphin-emu/Config` → `/roms[d]2/dolphin-emu` |
 
 ## 应用补丁
 
